@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "axtlDg145oE0AtPe6RrBK"
+uri = "file://voice-support-assistant.tar.gz"
+type = "unspecified"
+title = "Voice AI Support Assistant — Source Code"
+
+[[outputs]]
+id = "AZIpSwKZE-Thc8QxHH0E-"
+uri = "file://voice-support-assistant.zip"
+type = "unspecified"
+title = "Voice AI Support Assistant — Updated Source Code"

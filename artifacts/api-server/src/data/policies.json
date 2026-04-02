@@ -1,0 +1,25 @@
+{
+  "returns": {
+    "allowed": true,
+    "window_days": 7,
+    "conditions": [
+      "Item must be unused",
+      "Original packaging required",
+      "Receipt or proof of purchase needed"
+    ]
+  },
+  "refunds": {
+    "method": "original payment method",
+    "processing_time_days": 5
+  },
+  "support_hours": "9 AM - 6 PM IST",
+  "shipping": {
+    "standard_days": 5,
+    "express_days": 2,
+    "free_threshold_usd": 50
+  },
+  "cancellation": {
+    "allowed_before_dispatch": true,
+    "allowed_after_dispatch": false
+  }
+}

@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: support
+    description: Voice support assistant operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /support/query:
+    post:
+      operationId: supportQuery
+      tags: [support]
+      summary: Submit a text query and receive a text + audio response
+      description: |
+        Accepts a text query, looks up relevant orders and policies,
+        generates an AI response, synthesizes it to audio, and returns both.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportQueryBody"
+      responses:
+        "200":
+          description: Text and audio response from the support assistant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportQueryResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportError"
+
+  /support/transcribe:
+    post:
+      operationId: transcribeAudio
+      tags: [support]
+      summary: Transcribe audio to text
+      description: |
+        Accepts base64-encoded audio and returns the transcribed text.
+        Used as the first step in the voice query flow.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranscribeAudioBody"
+      responses:
+        "200":
+          description: Transcription result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscribeAudioResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupportError"
+
+  /support/orders:
+    get:
+      operationId: listOrders
+      tags: [support]
+      summary: List all orders in the dataset
+      responses:
+        "200":
+          description: List of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
+  /support/policies:
+    get:
+      operationId: getPolicies
+      tags: [support]
+      summary: Get return and refund policies
+      responses:
+        "200":
+          description: Policy information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Policies"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    SupportQueryBody:
+      type: object
+      properties:
+        query:
+          type: string
+          description: The user's text query
+        userId:
+          type: ["string", "null"]
+          description: Optional user ID to scope order lookups
+      required:
+        - query
+
+    SupportQueryResponse:
+      type: object
+      properties:
+        query:
+          type: string
+          description: The original query
+        responseText:
+          type: string
+          description: The AI-generated text response
+        audioBase64:
+          type: string
+          description: Base64-encoded MP3 audio of the response
+        ordersFound:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+          description: Any relevant orders found
+      required:
+        - query
+        - responseText
+        - audioBase64
+        - ordersFound
+
+    TranscribeAudioBody:
+      type: object
+      properties:
+        audio:
+          type: string
+          description: Base64-encoded audio data
+        mimeType:
+          type: ["string", "null"]
+          description: Optional MIME type hint (e.g. audio/webm)
+      required:
+        - audio
+
+    TranscribeAudioResponse:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Transcribed text
+      required:
+        - text
+
+    Order:
+      type: object
+      properties:
+        orderId:
+          type: string
+        userId:
+          type: string
+        status:
+          type: string
+        item:
+          type: string
+        deliveryDate:
+          type: ["string", "null"]
+        expectedDelivery:
+          type: ["string", "null"]
+        returnWindowDays:
+          type: ["integer", "null"]
+      required:
+        - orderId
+        - userId
+        - status
+        - item
+
+    Policies:
+      type: object
+      properties:
+        returns:
+          $ref: "#/components/schemas/ReturnPolicy"
+        refunds:
+          $ref: "#/components/schemas/RefundPolicy"
+        supportHours:
+          type: string
+      required:
+        - returns
+        - refunds
+        - supportHours
+
+    ReturnPolicy:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+        windowDays:
+          type: integer
+        conditions:
+          type: array
+          items:
+            type: string
+      required:
+        - allowed
+        - windowDays
+        - conditions
+
+    RefundPolicy:
+      type: object
+      properties:
+        method:
+          type: string
+        processingTimeDays:
+          type: integer
+      required:
+        - method
+        - processingTimeDays
+
+    SupportError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
